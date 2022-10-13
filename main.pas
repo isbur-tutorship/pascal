@@ -1,13 +1,17 @@
 program sign;
-var window:    record
-var a, b, c: char;
+var window: record
+                current: integer;
+                previous: integer
+            end;
+    counter: integer;
 begin
-    for a := '1' to '9' do begin
-        for b := '0' to '9' do begin
-            for c := '0' to '9' do begin
-                if (a <> b) and (a <> c) and (b <> c) then
-                    writeln(a + b + c)
-            end
-        end
-    end
+    read(window.previous);
+    counter := 0;
+    repeat
+        read(window.current);
+        if window.current * window.previous < 0 then
+            counter := counter + 1;
+        window.previous := window.current
+    until window.current = 0;
+    writeln(counter)
 end.
