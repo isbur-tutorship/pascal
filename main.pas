@@ -1,18 +1,12 @@
-program find;
-var a:  record
-            self: integer;
-            index: integer
-        end;
-var N, x, i: integer;
+program numbers;
+var a, b, c: char;
 begin
-    readln(N, a.self);
-    a.index := 0;
-    for i := 1 to N do begin
-        read(x);
-        if x = a.self then begin
-            a.index := i;
-            break;
-        end;
-    end;
-    writeln(a.index)
+    for a := '1' to '9' do begin
+        for b := '0' to '9' do begin
+            for c := '0' to '9' do begin
+                if (a <> b) and (a <> c) and (b <> c) then
+                    writeln(a + b + c)
+            end
+        end
+    end
 end.
