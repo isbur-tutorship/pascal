@@ -1,0 +1,4 @@
+run = "fpc main.pas && ./main"
+
+[nix]
+channel = "unstable"
