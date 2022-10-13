@@ -1,4 +1,5 @@
-program numbers;
+program sign;
+var window:    record
 var a, b, c: char;
 begin
     for a := '1' to '9' do begin
