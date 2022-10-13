@@ -19,7 +19,8 @@ begin
         b := t
     end;
     read(c);
-    if c > a then x_is_first(c, a, b, c);
+    if c > a then 
+        x_is_first(c, a, b, c);
     repeat
         read(x);
         if x > a then 
