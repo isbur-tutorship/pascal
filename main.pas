@@ -1,30 +1,18 @@
 program max3;
-var x, a, b, c, t: integer;
-
-
-procedure x_is_first(x: integer; var a, b, c: integer);
-begin
-    c := b;
-    b := a;
-    a := x
-end;
+var x, a, b, c: integer;
 
 
 begin
-    read(a);
-    read(b);
-    if b > a then begin
-        t := a;
-        a := b;
-        b := t
-    end;
-    read(c);
-    if c > a then 
-        x_is_first(c, a, b, c);
+    a := 0;
+    b := 0;
+    c := 0;
     repeat
         read(x);
-        if x > a then 
-            x_is_first(x, a, b, c)
+        if x > a then begin
+            c := b;
+            b := a;
+            a := x
+        end
         else if x > b then begin
             c := b;
             b := x
