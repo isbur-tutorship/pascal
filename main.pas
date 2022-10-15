@@ -1,5 +1,5 @@
 program prime;
-var N, i:   integer;
+var N, i:   longint;
     answer: boolean;
 begin
     read(N);
@@ -9,7 +9,7 @@ begin
             answer := FALSE;
             break
         end;
-    if answer = TRUE then
+    if (answer = TRUE) and (N <> 1) then
         writeln('YES')
     else
         writeln('NO')
