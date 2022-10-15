@@ -1,6 +1,6 @@
-program digits;
-var x, first, second, previous: char;
-    d:                          integer;
+program sumlength;
+var x:            char;
+    sum, counter: integer;
 
 
 function int(a: char): integer;
@@ -18,50 +18,18 @@ begin
 end;
 
 
-function answer(): boolean;
 begin
-
-    answer := TRUE;
-
-    read(first);
-    if not isDigit(first) then begin
-        answer := FALSE;
-        exit
-    end;
-
-    read(second);
-    if second = '.' then
-        exit
-    else if not isDigit(second) then begin
-        answer := FALSE;
-        exit
-    end
-    else
-        d := int(second) - int(first)
-    ;
-
-    previous := second;
-    read(x);
-    while x <> '.' do begin
-        
-        if not isDigit(x) then begin
-            answer := FALSE;
-            break
-        end
-        else if not (int(x) - int(previous) = d) then begin
-            answer := FALSE;
-            exit
-        end;
-        
-        previous := x;
+    sum := 0;
+    counter := -1;
+    repeat
         read(x);
-    end
-    
-end;
+        if isDigit(x) then
+            sum := sum + int(x)
+        ;
+        counter := counter + 1
+    until x = '.';
 
-
-begin
-    if answer() = TRUE then
+    if sum = counter then
         writeln('YES')
     else
         writeln('NO')
