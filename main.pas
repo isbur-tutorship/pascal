@@ -1,36 +1,19 @@
-program sumlength;
-var x:            char;
-    sum, counter: integer;
-
-
-function int(a: char): integer;
-begin
-    int := ord(a) - ord('0')
-end;
-
-
-function isDigit(a: char): boolean;
-begin
-    if (int(a) <= 9) and (int(a) >= 0) then
-        isDigit := TRUE
-    else
-        isDigit := FALSE
-end;
+program reverse;
+var A: array[1..100] of real;
+    t: real;
+    i, N: integer;
 
 
 begin
-    sum := 0;
-    counter := -1;
-    repeat
-        read(x);
-        if isDigit(x) then
-            sum := sum + int(x)
-        ;
-        counter := counter + 1
-    until x = '.';
-
-    if sum = counter then
-        writeln('YES')
-    else
-        writeln('NO')
+    readln(N);
+    for i := 1 to N do
+        read(A[i])
+    ;
+    for i := 1 to N div 2 do begin
+        t := A[N-i+1];
+        A[N-i+1] := A[i];
+        A[i] := t
+    end;
+    for i := 1 to N do
+        write(A[i], ' ')
 end.
