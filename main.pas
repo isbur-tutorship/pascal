@@ -19,13 +19,12 @@ end;
 
 begin
     met_symbols := '';
-    read(N);
+    readln(N);
     for i := 1 to N do begin
         read(x);
         if not (x in met_symbols) then begin
-            write(x);
-            met_symbols[Length(met_symbols)+1] := x;
-            writeln(met_symbols)
+            met_symbols := met_symbols + x;
         end
-    end
+    end;
+    writeln(met_symbols)
 end.
