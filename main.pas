@@ -1,6 +1,5 @@
 program doubles;
 const MAX_N = 100;
-      MY_MAXINT = 32001;
 type row = array[1..MAX_N] of integer;
      matrix = array[1..MAX_N] of row;
 var A:         matrix;
