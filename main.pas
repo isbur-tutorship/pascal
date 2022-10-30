@@ -2,7 +2,7 @@ program quarter;
 const MAX_N = 100;
 type row = array[1..MAX_N] of integer;
      matrix = array[1..MAX_N] of row;
-var A:         matrix;
+var A, B:      matrix;
     i, j, N:   integer;
 
 
@@ -26,15 +26,6 @@ begin
 end;
 
 
-procedure swap(var a: integer; var b: integer);
-var t: integer;
-begin
-    t := a;
-    a := b;
-    b := t
-end;
-
-
 begin
     readln(N);
     for i := 1 to N do 
@@ -42,8 +33,8 @@ begin
     ;
     for i := 1 to N do
         for j := 1 to N do
-            swap(A[i][j], A[N-j+1][i])
+            B[j][N-i+1] := A[i][j]
     ;
     for i := 1 to N do
-        my_writeln(A[i], N)
+        my_writeln(B[i], N)
 end.
