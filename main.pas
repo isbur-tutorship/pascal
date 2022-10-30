@@ -47,6 +47,7 @@ var met_items:         row;
 begin
     met_items[1] := A[1];
     met_items_length := 1;
+    contains_equal_items := FALSE;
     for i := 2 to M do begin
         contains_equal_items := find(A[i], met_items, met_items_length);
         if contains_equal_items then
