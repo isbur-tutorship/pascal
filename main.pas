@@ -1,7 +1,6 @@
 {$mode objFPC}
 program trace;
-uses SysUtils;
-const MAX_N = 100;
+const MAX_N = 1000;
 type 
     vector = class
     private
@@ -11,6 +10,7 @@ type
         procedure setItem(j: integer; value: real);
         procedure my_readln;
         procedure my_writeln;
+        function max: real;
         property values [j: integer] : real read getItem write setItem; Default;
     public
         constructor create(n: integer);
@@ -27,13 +27,14 @@ type
         procedure my_read;
         procedure my_write;
         function trace: real;
+        function sum: real;
         property rows [i: integer] : row read getRow write setRow; Default;
     public
         constructor create(m, n: integer);
     end;
 var 
-    A:    array[1..2] of matrix;
-    i, N:           integer;
+    A:     matrix;
+    N, M:  integer;
 
 
 
@@ -78,6 +79,19 @@ begin
         write(raw_values[i]:10:5, ' ')
     ;
     writeln()
+end;
+
+
+function vector.max: real;
+var i:        integer;
+    max_item: real;
+begin
+    max_item := self[1];
+    for i := 2 to length do
+        if self[i] > max_item then
+            max_item := self[i]
+    ;
+    max := max_item
 end;
 
 
@@ -132,6 +146,18 @@ begin
 end;
 
 
+function matrix.sum: real;
+var i: integer;
+    t: real;
+begin
+    t := 0;
+    for i := 1 to n do
+        t := t + self[i].max * self[n-i+1].max
+    ;
+    sum := t
+end;
+
+
 operator * (A: matrix; B: matrix) prod: matrix;
 var i, j, k: integer;
     s:       real;
@@ -153,16 +179,9 @@ end;
 
 
 begin
-    readln(N);
-    for i := 1 to 2 do begin
-        A[i] := matrix.create(N, N);
-        A[i].my_read
-    end;
+    readln(N, M);
 
-    
-    if A[1].trace < A[2].trace then
-        (A[1]*A[1]).my_write
-    else
-        (A[2]*A[2]).my_write
-        
+    A := matrix.create(N, M);
+    A.my_read;
+    writeln(A.sum:10:5)
 end.
