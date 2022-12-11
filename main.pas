@@ -1,5 +1,5 @@
-program Hello_world;
-
-begin
-    writeln('Hello world!')
+var l: char; 
+begin 
+    for l in ['a', 'b', 'c'] do 
+        writeln(l) 
 end.
