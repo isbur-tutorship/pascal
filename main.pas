@@ -1,9 +1,22 @@
 {$mode objFPC}
 program doubles_program;
+uses sysutils;
 
 
 type 
-    List = class(TObject, IEnumerable)
+
+
+    TCompleteTObject = class(TObject)
+        public
+            {Недостающие реализации стандартных методов}
+            {Источник: https://forum.lazarus.freepascal.org/index.php?topic=42460.0}
+            function QueryInterface(constref IID: TGuid; out Obj):LongInt; CDecl;
+            function _AddRef:LongInt; CDecl;
+            function _Release:LongInt; CDecl;
+    end;
+
+    
+    List = class(TCompleteTObject, IEnumerable)
         public
             head:    ^item;
             tail:    ^item;
@@ -12,19 +25,27 @@ type
             destructor delete;
             function isEmpty:boolean;
             procedure append(n: integer);
-            {Недостающие реализации стандартных методов}
-            {Источник: https://forum.lazarus.freepascal.org/index.php?topic=42460.0}
-            function QueryInterface(constref IID: TGuid; out Obj):LongInt; CDecl;
-            function _AddRef:LongInt; CDecl;
-            function _Release:LongInt; CDecl;
+            function ToString: ansistring; override;
             {Реализация GetEnumerator}
             function GetEnumerator:IEnumerator;
     end;
+    
+    
     item = record
         datum: integer;
-        next:    ^item
+        next:    ^item;
     end;
 
+
+     ListEnumerator = class(TCompleteTObject, IEnumerator)
+        public
+            constructor create(var A: List);
+            function getCurrent: TObject;
+            function moveNext: boolean;
+            procedure reset;
+            property current: TObject read getCurrent;
+    end;
+    
 
 var 
     A:     List;
@@ -35,6 +56,11 @@ begin
     self.head := nil;
     self.tail := nil;
     self.length := 0;
+end;
+
+
+destructor List.delete;
+begin
 end;
 
 
@@ -63,7 +89,17 @@ begin
 end;
 
 
-function List.QueryInterface(constref IID: TGuid; out Obj):LongInt; CDecl;
+function List.ToString: ansistring;
+var x:    item;
+    s:    ansistring;
+begin
+    s := '';
+    for x in self do
+        s := s + IntToStr(x.datum) + ' '
+end;
+
+
+function TCompleteTObject.QueryInterface(constref IID: TGuid; out Obj):LongInt; CDecl;
 begin
     if GetInterface(IID, Obj) then
         result := 0
@@ -72,21 +108,27 @@ begin
 end;
 
 
-function List._AddRef:LongInt;CDecl;
+function TCompleteTObject._AddRef:LongInt;CDecl;
 begin
     result := -1
 end;
 
 
-function List._Release:LongInt;CDecl;
+function TCompleteTObject._Release:LongInt;CDecl;
 begin
     result := -1
 end;
 
 
+function List.GetEnumerator:IEnumerator;
+begin
+    result := ListEnumerator.create
+end;
 
 
 
 begin
-    
+    A := List.create;
+    A.append(3);
+    writeln(A.ToString);
 end.
