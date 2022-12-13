@@ -6,28 +6,25 @@ uses sysutils;
 type 
 
 
-    TCompleteTObject = class(TObject)
-        public
-            {Недостающие реализации стандартных методов}
-            {Источник: https://forum.lazarus.freepascal.org/index.php?topic=42460.0}
-            function QueryInterface(constref IID: TGuid; out Obj):LongInt; CDecl;
-            function _AddRef:LongInt; CDecl;
-            function _Release:LongInt; CDecl;
+    exception = class
     end;
-
     
-    List = class(TCompleteTObject, IEnumerable)
+
+    ListEnumerator = class;
+    
+    
+    List = class
         public
             head:    ^item;
             tail:    ^item;
             length:    integer;
             constructor create;
-            destructor delete;
+            destructor destroy; override;
             function isEmpty:boolean;
             procedure append(n: integer);
+            function pop(i: integer): integer;
             function ToString: ansistring; override;
-            {Реализация GetEnumerator}
-            function GetEnumerator:IEnumerator;
+            function GetEnumerator:ListEnumerator;
     end;
     
     
@@ -37,18 +34,27 @@ type
     end;
 
 
-     ListEnumerator = class(TCompleteTObject, IEnumerator)
+    pitem = ^item;
+    
+
+    ListEnumerator = class
+        private
+            marker: pitem;
         public
             constructor create(var A: List);
-            function getCurrent: TObject;
+            function getCurrent: pitem;
             function moveNext: boolean;
-            procedure reset;
-            property current: TObject read getCurrent;
+            property current: pitem read getCurrent;
     end;
     
 
+
+
 var 
-    A:     List;
+    A: List;
+    i, N, x: integer;
+
+
 
 
 constructor List.create;
@@ -59,8 +65,13 @@ begin
 end;
 
 
-destructor List.delete;
+destructor List.destroy;
+var i: integer;
 begin
+    for i := 1 to length do
+        pop(1)
+    ;
+    inherited
 end;
 
 
@@ -89,46 +100,125 @@ begin
 end;
 
 
+function List.pop(i: integer): integer;
+var previous, current: ^item;
+    new_head, new_next: ^item;
+    j: integer;
+    iterator: ListEnumerator;
+begin
+    if i > length then
+        raise exception.create
+    else if i = 1 then begin
+        result := head^.datum;
+        new_head := head^.next;
+        dispose(head);
+        head := new_head;
+    end
+    else begin
+        iterator := getEnumerator();
+        current := iterator.getCurrent();
+        for j := 2 to i do begin
+            previous := current;
+            current := iterator.getCurrent()
+        end;
+        result := current^.datum;
+        new_next := current^.next;
+        dispose(previous^.next);
+        previous^.next := new_next;
+        {writeln('I''m from pop');
+        writeln(previous^.next=nil)}
+    end;
+    if i = length then
+        tail := previous
+    ;
+    length := length - 1;
+end;
+
+
 function List.ToString: ansistring;
-var x:    item;
+var x:    pitem;
     s:    ansistring;
 begin
     s := '';
     for x in self do
-        s := s + IntToStr(x.datum) + ' '
+        s := s + IntToStr(x^.datum) + ' '
+    ;
+    result := s
 end;
 
 
-function TCompleteTObject.QueryInterface(constref IID: TGuid; out Obj):LongInt; CDecl;
+function List.GetEnumerator:ListEnumerator;
 begin
-    if GetInterface(IID, Obj) then
-        result := 0
+    result := ListEnumerator.create(self)
+end;
+
+
+
+
+constructor ListEnumerator.create(var A: List);
+begin
+    if A.isEmpty then
+        marker := nil
     else
-        result := E_NOINTERFACE
+        marker := A.head
 end;
 
 
-function TCompleteTObject._AddRef:LongInt;CDecl;
+function ListEnumerator.moveNext: boolean;
 begin
-    result := -1
+    if marker = nil then
+        result := FALSE
+    else
+        result := TRUE
 end;
 
 
-function TCompleteTObject._Release:LongInt;CDecl;
+function ListEnumerator.getCurrent: pitem;
+var x: item;
 begin
-    result := -1
+    x := marker^;
+    result := marker;
+    marker := x.next;
+    {writeln('I''m from iterator');
+    writeln(x.datum);
+    writeln(marker = nil)}
 end;
 
 
-function List.GetEnumerator:IEnumerator;
+
+
+function doubles(var A: List): boolean;
+var first, second: pitem;
+    counter: integer;
 begin
-    result := ListEnumerator.create
+    result := FALSE;
+    for first in A do begin
+        counter := 0;
+        for second in A do
+            if first^.datum = second^.datum then
+                counter := counter + 1
+        ;
+        if counter >= 2 then begin
+            result := TRUE;
+            break
+        end
+    end
 end;
 
 
 
+
 begin
+    readln(N);
     A := List.create;
-    A.append(3);
-    writeln(A.ToString);
+    for i := 1 to N do begin
+        read(x);
+        A.append(x);
+    end;
+    if doubles(A) then
+        writeln('YES')
+    else
+        writeln('NO')
+    ;
+    A.destroy
 end.
