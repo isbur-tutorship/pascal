@@ -1,5 +1,5 @@
 {$mode objFPC}
-program doubles_program;
+program split_program;
 uses sysutils;
 
 
@@ -37,7 +37,7 @@ type
     pitem = ^item;
     
 
-    ListEnumerator = class
+    ListEnumeratorHidden = class
         private
             marker: pitem;
         public
@@ -46,12 +46,19 @@ type
             function moveNext: boolean;
             property current: pitem read getCurrent;
     end;
-    
+
+
+    ListEnumerator = class(ListEnumeratorHidden)
+        public
+            function getCurrent: integer;
+            property current: integer read getCurrent;
+    end;
 
 
 
 var 
-    A: List;
+    L, L1, L2: List;
+    A: ^List;
     i, N, x: integer;
 
 
@@ -104,7 +111,7 @@ function List.pop(i: integer): integer;
 var previous, current: ^item;
     new_head, new_next: ^item;
     j: integer;
-    iterator: ListEnumerator;
+    iterator: ListEnumeratorHidden;
 begin
     if i > length then
         raise exception.create
@@ -115,7 +122,7 @@ begin
         head := new_head;
     end
     else begin
-        iterator := getEnumerator();
+        iterator := ListEnumeratorHidden.create(self);
         current := iterator.getCurrent();
         for j := 2 to i do begin
             previous := current;
@@ -136,12 +143,12 @@ end;
 
 
 function List.ToString: ansistring;
-var x:    pitem;
+var x:    integer;
     s:    ansistring;
 begin
     s := '';
     for x in self do
-        s := s + IntToStr(x^.datum) + ' '
+        s := s + IntToStr(x) + ' '
     ;
     result := s
 end;
@@ -155,7 +162,7 @@ end;
 
 
 
-constructor ListEnumerator.create(var A: List);
+constructor ListEnumeratorHidden.create(var A: List);
 begin
     if A.isEmpty then
         marker := nil
@@ -164,7 +171,7 @@ begin
 end;
 
 
-function ListEnumerator.moveNext: boolean;
+function ListEnumeratorHidden.moveNext: boolean;
 begin
     if marker = nil then
         result := FALSE
@@ -173,7 +180,7 @@ begin
 end;
 
 
-function ListEnumerator.getCurrent: pitem;
+function ListEnumeratorHidden.getCurrent: pitem;
 var x: item;
 begin
     x := marker^;
@@ -187,22 +194,10 @@ end;
 
 
 
-function doubles(var A: List): boolean;
-var first, second: pitem;
-    counter: integer;
+function ListEnumerator.getCurrent: integer;
 begin
-    result := FALSE;
-    for first in A do begin
-        counter := 0;
-        for second in A do
-            if first^.datum = second^.datum then
-                counter := counter + 1
-        ;
-        if counter >= 2 then begin
-            result := TRUE;
-            break
-        end
-    end
+    result := marker^.datum;
+    marker := marker^.next
 end;
 
 
@@ -210,15 +205,13 @@ end;
 
 begin
     readln(N);
-    A := List.create;
+    for A in [@L, @L1, @L2] do
+        A^ := List.create;
     for i := 1 to N do begin
         read(x);
-        A.append(x);
+        L.append(x);
     end;
-    if doubles(A) then
-        writeln('YES')
-    else
-        writeln('NO')
-    ;
-    A.destroy
+    writeln(L.toString);
+    for A in [@L, @L1, @L2] do
+        A^.destroy;
 end.
