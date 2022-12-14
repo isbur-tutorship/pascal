@@ -203,6 +203,19 @@ end;
 
 
 
+procedure split(var L, L1, L2: List);
+var item: integer;
+begin
+    for item in L do
+        if item > 0 then
+            L1.append(item)
+        else
+            L2.append(item)
+end;
+
+
+
+
 begin
     readln(N);
     for A in [@L, @L1, @L2] do
@@ -211,7 +224,9 @@ begin
         read(x);
         L.append(x);
     end;
-    writeln(L.toString);
+    split(L, L1, L2);
+    writeln('L1: ', L1.toString);
+    writeln('L2: ', L2.toString);
     for A in [@L, @L1, @L2] do
         A^.destroy;
 end.
