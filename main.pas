@@ -113,7 +113,7 @@ var previous, current: ^item;
     j: integer;
     iterator: ListEnumeratorHidden;
 begin
-    if i > length then
+    if (i > length) or (i < 1) then
         raise exception.create
     else if i = 1 then begin
         result := head^.datum;
