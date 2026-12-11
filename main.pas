@@ -1,6 +1,6 @@
-{$mode objFPC}
+{$mode objFPC}{$M+}
 program split_program;
-uses sysutils;
+uses sysutils, typinfo;
 
 
 type 
@@ -56,10 +56,18 @@ type
 
 
 
-var 
-    L, L1, L2: List;
-    A: ^List;
-    i, N, x: integer;
+
+    minitest = class
+        private
+            A: List;
+        public
+            constructor Create;
+            destructor Destroy; override;
+            procedure AssertEqual(s: string; x, y: integer);
+            {Test cases}
+            procedure Pop_length;
+            {procedure Insert_length;}
+    end;
 
 
 
@@ -203,6 +211,36 @@ end;
 
 
 
+constructor minitest.Create;
+begin
+    A := List.Create
+end;
+
+
+destructor minitest.Destroy;
+begin
+    A.Destroy;
+    inherited
+end;
+
+
+procedure minitest.AssertEqual(s: string; x, y: integer);
+begin
+    if x <> y then
+        writeln(s, ' FAILED')
+end;
+
+
+procedure minitest.Pop_length;
+begin
+    A.append(1);
+    A.pop(1);
+    AssertEqual('pop.length', A.length, 0)
+end;
+
+
+
+
 procedure split(var L, L1, L2: List);
 var item: integer;
 begin
@@ -214,8 +252,11 @@ begin
 end;
 
 
-
-
+procedure main;
+var 
+    L, L1, L2: List;
+    A: ^List;
+    i, N, x: integer;
 begin
     readln(N);
     for A in [@L, @L1, @L2] do
@@ -228,5 +269,15 @@ begin
     writeln('L1: ', L1.toString);
     writeln('L2: ', L2.toString);
     for A in [@L, @L1, @L2] do
-        A^.destroy;
+        A^.destroy
+end;
+
+
+var A:minitest;
+
+
+begin
+    A := minitest.create;
+    A.pop_length;
+    {main}
 end.
