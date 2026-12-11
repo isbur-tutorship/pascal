@@ -1,6 +1,6 @@
 {$mode objFPC}
 program split_program;
-uses sysutils;
+uses sysutils, fpcunit, testutils, testregistry, consoletestrunner;
 
 
 type 
@@ -56,10 +56,17 @@ type
 
 
 
-var 
-    L, L1, L2: List;
-    A: ^List;
-    i, N, x: integer;
+
+    TTestCase1= class(TTestCase)
+        private
+            A: List;
+        protected
+            procedure SetUp; override;
+            procedure TearDown; override;
+        published
+            procedure Pop_length;
+            {procedure Insert_length;}
+    end;
 
 
 
@@ -203,6 +210,28 @@ end;
 
 
 
+procedure TTestCase1.SetUp;
+begin
+    A := List.Create
+end;
+
+
+procedure TTestCase1.TearDown;
+begin
+    A.Destroy
+end;
+
+
+procedure TTestCase1.Pop_length;
+begin
+    A.append(1);
+    A.pop(1);
+    AssertEquals(A.length, 0)
+end;
+
+
+
+
 procedure split(var L, L1, L2: List);
 var item: integer;
 begin
@@ -214,8 +243,11 @@ begin
 end;
 
 
-
-
+procedure main;
+var 
+    L, L1, L2: List;
+    A: ^List;
+    i, N, x: integer;
 begin
     readln(N);
     for A in [@L, @L1, @L2] do
@@ -228,5 +260,19 @@ begin
     writeln('L1: ', L1.toString);
     writeln('L2: ', L2.toString);
     for A in [@L, @L1, @L2] do
-        A^.destroy;
+        A^.destroy
+end;
+
+
+
+
+begin
+    RegisterTest(TTestCase1);
+    with TTestRunner.Create do
+    try
+    Run;
+    finally
+    Free;
+    end;
+    {main}
 end.
